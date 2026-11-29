@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ config.site_name }}</title>
+  <meta name="description" content="{{ config.site_description }}">
+  <meta name="theme-color" content="#050816">
+  <meta property="og:title" content="HEARTBEAT · Giving orbit an immune system">
+  <meta property="og:description" content="Orbit doesn't need a janitor. It needs an immune system.">
+  <meta property="og:image" content="{{ config.site_url }}img/slide-01.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23050816'/%3E%3Cpath d='M2 17h8l3-8 4 15 3-10 2 3h8' fill='none' stroke='%2319F0B4' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="{{ base_url }}/img/hero-01.webp">
+  <link rel="stylesheet" href="{{ base_url }}/css/heartbeat.css?v={{ build_date_utc.strftime("%Y%m%d%H%M%S") }}">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- ============ INTRO GATE: the "beep beep beep… flatline" cold open ============ -->
+  <div id="intro" class="intro" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+    <canvas id="ecg" aria-hidden="true"></canvas>
+    <div class="intro__copy">
+      <p class="mono intro__kicker">COMSSA Hackathon 2026 · Domain 1: Orbital · Junk Jam</p>
+      <h1 id="intro-title" class="intro__title">HEARTBEAT</h1>
+      <p class="intro__line" id="intro-line" aria-live="polite">This experience has sound. Headphones recommended.</p>
+      <div class="intro__actions" id="intro-actions">
+        <button class="btn btn--primary" id="enter-sound"><span aria-hidden="true">♥</span> Enter with sound</button>
+        <button class="btn btn--ghost" id="enter-silent">Enter silently</button>
+      </div>
+    </div>
+    <button class="intro__skip" id="intro-skip" hidden>Skip intro</button>
+  </div>
+
+  <!-- ============ LIVING BACKDROP: orbital ring of debris that heals as you scroll ============ -->
+  <canvas id="sky" aria-hidden="true"></canvas>
+
+  <!-- ============ HUD: doomsday clock, R gauge, sound + pitch controls ============ -->
+  <header class="hud" aria-label="Pitch controls">
+    <div class="hud__clock" title="Doomsday clock for orbit">
+      <svg viewBox="0 0 40 40" class="clock" aria-hidden="true">
+        <circle cx="20" cy="20" r="17"/>
+        <line id="clock-hand" x1="20" y1="20" x2="20" y2="6"/>
+      </svg>
+      <span class="mono"><b id="clock-secs">7</b> seconds to midnight</span>
+    </div>
+    <nav class="hud__nav" aria-label="Sections">
+      <ol id="dots"></ol>
+    </nav>
+    <div class="hud__right">
+      <button class="icon-btn" id="sound-toggle" aria-pressed="false" aria-label="Sound off. Turn sound on">
+        <span aria-hidden="true" id="sound-icon">🔇</span>
+      </button>
+      <button class="btn btn--small" id="pitch-open"><span aria-hidden="true">▶</span> Pitch mode</button>
+    </div>
+  </header>
+
+  <!-- R gauge: needle sinks from red (R>1) to green (R<1) across the story -->
+  <aside class="gauge" id="gauge" aria-label="Reproduction number gauge, illustrative">
+    <svg viewBox="0 0 120 70" aria-hidden="true">
+      <defs>
+        <linearGradient id="gaugeGrad" x1="0" x2="1">
+          <stop offset="0" stop-color="#19F0B4"/><stop offset=".5" stop-color="#FFB020"/><stop offset="1" stop-color="#FF3B5C"/>
+        </linearGradient>
+      </defs>
+      <path d="M10 60 A50 50 0 0 1 110 60" fill="none" stroke="url(#gaugeGrad)" stroke-width="8" stroke-linecap="round"/>
+      <line x1="60" y1="8" x2="60" y2="16" stroke="#F4F7FF" stroke-width="2"/>
+      <g id="needle"><line x1="60" y1="60" x2="60" y2="18" stroke="#F4F7FF" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="60" r="5" fill="#F4F7FF"/></g>
+    </svg>
+    <p class="mono gauge__val"><span>R =</span> <b id="r-val" aria-live="off">1.60</b></p>
+    <p class="gauge__label">illustrative</p>
+  </aside>
+
+  <main id="main">
+
+    <!-- ================= ACT 1 · FLATLINE ================= -->
+    <section class="act act--hero" id="s1" data-r="1.6" data-title="Flatline" aria-labelledby="s1-h">
+      <div class="hero__bg" style="background-image:url('{{ base_url }}/img/hero-01.webp')" role="img" aria-label="Earth at night with a glowing orbital ring and an ECG line"></div>
+      <div class="hero__content">
+        <p class="kicker mono">01 · Flatline · 0:00–0:35</p>
+        <h2 id="s1-h" class="hero__title"><span class="glitch" data-text="HEARTBEAT">HEARTBEAT</span></h2>
+        <p class="hero__sub">Giving orbit an <em>immune system</em>.</p>
+        <svg class="ecg-inline" viewBox="0 0 600 60" aria-hidden="true"><path class="ecg-path" d="M0 30 H150 L165 30 175 8 190 52 200 30 H290 L305 30 315 8 330 52 340 30 H430 L445 30 455 8 470 52 480 30 H600"/></svg>
+        <ul class="chips" aria-label="Context">
+          <li>99 AR</li><li>Domain 1: Orbital</li><li>Challenge I: Junk Jam</li><li class="chip--red">7 seconds to midnight</li>
+        </ul>
+        <div class="stats">
+          <div class="stat"><b class="count" data-to="500000">0</b><span>tracked objects (scenario)</span></div>
+          <div class="stat"><b class="count" data-to="27000">0</b><span>km/h orbital speed</span></div>
+          <div class="stat"><b class="count" data-to="100000">0</b><span>active satellites (scenario)</span></div>
+        </div>
+        <details class="script">
+          <summary>Speaker script</summary>
+          <p><i>(Beep. Beep. Beep.)</i> That is the sound of a healthy orbit. <i>(Flatline tone. Pause.)</i> And this is the sound of ours. Seven seconds to midnight. Half a million tracked objects, millions we cannot see, circling at twenty-seven thousand kilometres an hour. We didn't just fill the sky with satellites. We filled it with shrapnel. Every living system has an immune system. <strong>Orbit has none.</strong> Today I'll show you how to give it one. This is Project HEARTBEAT.</p>
+        </details>
+        <a class="scroll-cue" href="#s2" aria-label="Scroll to the story"><span></span></a>
+      </div>
+    </section>
+
+    <!-- ================= ACT 2 · LIFELINES ================= -->
+    <section class="act" id="s2" data-r="1.6" data-title="Lifelines" aria-labelledby="s2-h">
+      <div class="act__text">
+        <p class="kicker mono">02 · Lifelines · 0:35–1:11</p>
+        <h2 id="s2-h">Satellites are <em>lifelines</em>.</h2>
+        <div class="stats">
+          <div class="stat"><b><span class="count" data-to="24">0</span> h</b><span>warning cuts damage by up to 30%</span></div>
+          <div class="stat"><b>~<span class="count" data-to="60">0</span>%</b><span>of the 54 climate variables observed from space</span></div>
+        </div>
+        <ul class="lifelines" aria-label="What satellites carry">
+          <li><span aria-hidden="true">🌀</span> Cyclone warnings</li>
+          <li><span aria-hidden="true">🌾</span> Crop forecasts</li>
+          <li><span aria-hidden="true">🏥</span> Hospital clock-sync</li>
+          <li><span aria-hidden="true">⚡</span> Power grids</li>
+        </ul>
+        <p class="callout callout--red"><b class="mono">1978 · Kessler</b><br>collisions → fragments → collisions. A chain reaction, in slow motion, above all of us.</p>
+        <details class="script">
+          <summary>Speaker script</summary>
+          <p>Why does it matter? Because those satellites are lifelines. They are the cyclone warning that empties a coastal village in time. Twenty-four hours' notice can cut damage by thirty percent. They are the crop forecast, and the clock that keeps hospitals and power grids in step. Lose low Earth orbit and we lose the planet's early-warning system. And we know the mechanism. In 1978, Donald Kessler showed that one collision makes fragments, and fragments make collisions. A chain reaction, in slow motion, above all of us.</p>
+        </details>
+        <p class="src">Sources: UN Early Warnings for All; UNOOSA Space4ClimateAction; Kessler &amp; Cour-Palais (1978).</p>
+      </div>
+      <figure class="act__media"><button class="slide-btn" data-slide="2" aria-label="Open slide 2 in pitch mode"><img src="{{ base_url }}/img/slide-02.webp" alt="Slide 2: Satellites are lifelines. 24 hours of warning cuts damage by up to 30 percent; about 60 percent of climate variables are observed from space." loading="lazy" width="1920" height="1076"></button></figure>
+    </section>
+
+    <!-- ================= ACT 3 · OUTBREAK ================= -->
+    <section class="act act--flip" id="s3" data-r="1.55" data-title="Outbreak" aria-labelledby="s3-h">
+      <div class="act__text">
+        <p class="kicker mono">03 · It's an outbreak · 1:11–1:51</p>
+        <h2 id="s3-h">Debris is an <em class="red">epidemic</em>.</h2>
+        <div class="rcards">
+          <div class="rcard rcard--red"><b class="mono">R &gt; 1</b><span>Cascade: every collision breeds more</span></div>
+          <div class="rcard rcard--teal"><b class="mono">R &lt; 1</b><span>Recovery: the outbreak dies out</span></div>
+        </div>
+        <div class="compare" aria-label="Remove 2,000 objects: the change in R">
+          <p class="mono compare__h">Remove 2,000 objects · change in R</p>
+          <div class="bar"><span class="bar__label">by collision frequency</span><span class="bar__track"><span class="bar__fill bar__fill--red" style="--w:.3%"></span></span><b class="mono red">−0.02%</b></div>
+          <div class="bar"><span class="bar__label">by reproductive value</span><span class="bar__track"><span class="bar__fill" style="--w:83%"><span class="bar__lo" style="--w:48%"></span></span></span><b class="mono teal">−40 to −83%</b></div>
+        </div>
+        <p class="punch">Pick the super-spreaders.</p>
+        <details class="script">
+          <summary>Speaker script</summary>
+          <p>Here is the idea that changed how I see this. Debris is an epidemic. A collision is an infection. Every fragment, a carrier. And every epidemic has a number: R, the reproduction number. Above one, it explodes. Below one, it dies. Recent modelling is startling. Remove two thousand objects where collisions are most frequent, and R barely moves: <strong>two-hundredths of a percent.</strong> Remove the same number chosen by reproductive value, the true super-spreaders, and R falls by forty to eighty-three percent. We've been treating the sky like an accident scene. It's an outbreak. And outbreaks have playbooks.</p>
+        </details>
+        <p class="src">Source: "A Reproduction Number for Orbital Debris", NeurIPS 2026 (model-dependent).</p>
+      </div>
+      <figure class="act__media"><button class="slide-btn" data-slide="3" aria-label="Open slide 3 in pitch mode"><img src="{{ base_url }}/img/slide-03.webp" alt="Slide 3: Debris is an epidemic. Removing 2,000 objects by collision frequency changes R by minus 0.02 percent; by reproductive value, minus 40 to 83 percent." loading="lazy" width="1920" height="1046"></button></figure>
+    </section>
+
+    <!-- ================= ACT 4 · NATURE WON'T SAVE US ================= -->
+    <section class="act" id="s4" data-r="1.5" data-title="Risk lives high" aria-labelledby="s4-h">
+      <div class="act__text">
+        <p class="kicker mono">04 · Why nature won't save us · 1:51–2:25</p>
+        <h2 id="s4-h">The risk lives <em class="red">high</em>. The drag lives <em>low</em>.</h2>
+        <ul class="crossed" aria-label="Today's fixes that fail">
+          <li><b>Dodge</b> blind to 1.5 M lethal 1–10 cm fragments</li>
+          <li><b>Smash</b> breaking derelicts makes more shrapnel</li>
+          <li><b>Shield</b> you can't armour 100,000 satellites</li>
+          <li><b>One-by-one</b> targets picked by convenience, not risk</li>
+        </ul>
+        <!-- Interactive decay chart built from the plan's own NRLMSIS calculation -->
+        <div class="decay" id="decay">
+          <div class="decay__head">
+            <p class="mono">Years to decay to 200 km · 300 kg satellite</p>
+            <div class="seg" role="radiogroup" aria-label="Configuration">
+              <button role="radio" aria-checked="false" data-set="bare">Bare 2 m²</button>
+              <button role="radio" aria-checked="true" data-set="s5">+5 m² sail</button>
+              <button role="radio" aria-checked="false" data-set="s20">+20 m² sail</button>
+            </div>
+          </div>
+          <div class="decay__chart" id="decay-chart" role="img" aria-label="Bar chart of years to deorbit by altitude"></div>
+          <div class="decay__bands"><span class="band band--teal">&lt;600 km: 71–73% of objects, &lt;0.4% of risk</span><span class="band band--red">700–1,500 km: ≥97% of the cascade</span></div>
+        </div>
+        <details class="script">
+          <summary>Speaker script</summary>
+          <p>So why hasn't it been cured? Dodging is blind: there are one and a half million lethal fragments, one to ten centimetres wide, that almost nothing can track. Smashing dead satellites makes more shrapnel. And the atmosphere, our free garbage truck, only works low. Our own calculation: a five-square-metre sail brings a satellite down from five hundred kilometres in under a year. From nine hundred? About a hundred and fifty. <strong>The risk lives high. The drag lives low.</strong> Nature will not save us.</p>
+        </details>
+        <p class="src">Our calculation: NRLMSIS 2.x, F10.7 = 150, C<sub>d</sub> 2.2, 300 kg satellite; ±3× over the solar cycle.</p>
+      </div>
+      <figure class="act__media"><button class="slide-btn" data-slide="4" aria-label="Open slide 4 in pitch mode"><img src="{{ base_url }}/img/slide-04.webp" alt="Slide 4: Risk lives high, drag lives low. Bar chart of years to deorbit with a 5 square metre sail rising from 0.8 years at 500 km to 335 years at 1,000 km." loading="lazy" width="1920" height="1032"></button></figure>
+    </section>
+
+    <!-- ================= ACT 5 · THE IDEA ================= -->
+    <section class="act act--flip" id="s5" data-r="1.4" data-title="The idea" aria-labelledby="s5-h">
+      <div class="act__text">
+        <p class="kicker mono">05 · The idea · 2:25–2:46</p>
+        <h2 id="s5-h">Three organs, <em>one brain</em>.</h2>
+        <ol class="organs">
+          <li style="--c:#19F0B4"><b>SENSE</b><span>Every satellite becomes a sensor.</span></li>
+          <li style="--c:#3D7BFF"><b>SAVE</b><span>No satellite ever dies into junk.</span></li>
+          <li style="--c:#FFB020"><b>SHEPHERD</b><span>Gently move the super-spreaders.</span></li>
+          <li style="--c:#F4F7FF"><b>BRAIN</b><span>Ranks every object by reproductive value, R.</span></li>
+        </ol>
+        <p class="punch">No capture. No cutting. No new debris.</p>
+        <details class="script">
+          <summary>Speaker script</summary>
+          <p>Project HEARTBEAT: three systems, one brain. SENSE: every satellite becomes a sensor. SAVE: no satellite ever dies into junk. SHEPHERD: gently remove the super-spreaders. No capture. No cutting. No new debris. And the brain, a reproduction engine, tells all three where to look, who to save, and whom to move first.</p>
+        </details>
+      </div>
+      <figure class="act__media"><button class="slide-btn" data-slide="5" aria-label="Open slide 5 in pitch mode"><img src="{{ base_url }}/img/slide-05.webp" alt="Slide 5: a luminous human figure made of orbital rings, with organs labelled Sense, Save, Shepherd and Brain." loading="lazy" width="1920" height="1043"></button></figure>
+    </section>
+
+    <!-- ================= ACT 6 · SENSE ================= -->
+    <section class="act" id="s6" data-r="1.3" data-title="Sense" aria-labelledby="s6-h">
+      <div class="act__text">
+        <p class="kicker mono teal">06 · Sense · 2:46–3:15</p>
+        <h2 id="s6-h">Every satellite is a <em>seismometer</em> for the sky.</h2>
+        <p>A Guardian Patch on each satellite feels micro-impacts and breakup shock-waves: 100,000 sensors, already in place.</p>
+        <div class="stats">
+          <div class="stat"><b><span class="count" data-to="2.5" data-dec="1">0</span> B</b><span>people in 98 countries get phone quake alerts</span></div>
+          <div class="stat"><b class="mono">T+00:00:07</b><span>breakup located</span></div>
+        </div>
+        <ul class="chips"><li>micro-impacts</li><li>breakup shock-waves</li><li>debris weather</li><li class="chip--teal">free to all</li></ul>
+        <details class="script">
+          <summary>Speaker script</summary>
+          <p>Sense. Android phones now give two and a half billion people earthquake alerts, simply by feeling the shake. We already have a hundred thousand satellites: powered, networked, in place. Give each a small Guardian Patch that feels the jolt of an impact, like the millimetre particle that struck Sentinel-1A, and we hear breakups the instant they happen. Debris-quakes. An orbital weather forecast, free to everyone, from the first second.</p>
+        </details>
+        <p class="src">Sources: Allen et al., Science 2025; ESA Sentinel-1A (2016).</p>
+      </div>
+      <figure class="act__media act__media--ripple"><button class="slide-btn" data-slide="6" aria-label="Open slide 6 in pitch mode"><img src="{{ base_url }}/img/slide-06.webp" alt="Slide 6: Hear the invisible. A globe of teal satellite dots with a red breakup cloud located at T plus 7 seconds." loading="lazy" width="1920" height="1069"></button></figure>
+    </section>
+
+    <!-- ================= ACT 7 · SAVE ================= -->
+    <section class="act act--flip" id="s7" data-r="1.18" data-title="Save" aria-labelledby="s7-h">
+      <div class="act__text">
+        <p class="kicker mono">07 · Save · 3:15–3:58</p>
+        <h2 id="s7-h">No satellite dies into junk.</h2>
+        <ol class="timeline">
+          <li><b class="teal">① Heartbeat</b><span>The Patch listens locally, not via a ground link a solar storm can cut.</span></li>
+          <li><b class="amber">② Last breath</b><span>Verified death: vent propellant, safe the batteries, beacon on, call for help.</span></li>
+          <li><b>③ Come home</b><span>Sail where drag works (below ~600 km). Tow where it doesn't.</span></li>
+        </ol>
+        <p class="callout callout--red"><b>A dead satellite is a bomb with a long fuse.</b><br>Resurs-P1: retired 2021, broke up June 2024 ~60 km below the ISS. Nine people sheltered.</p>
+        <p class="callout"><b class="mono">3-key verdict</b> heartbeat lost for N orbits · no owner token · ≥2 peers concur · 30–90 day grace period</p>
+        <p class="punch">Not a kill switch. A <em>defibrillator</em>.</p>
+        <details class="script">
+          <summary>Speaker script</summary>
+          <p>Save. In June 2024, a Russian satellite, decommissioned three years earlier, broke apart about sixty kilometres below the International Space Station. <strong>Nine people climbed into their lifeboats.</strong> A dead satellite is a bomb with a long fuse. So every satellite gets a heartbeat. The Patch listens for it locally, not through a ground link a solar storm can cut. If it stops, and three independent checks agree, the satellite is made safe, calls for help, and comes home: by sail where drag works, by tow where it doesn't. A grace period and the owner's cryptographic key prevent false alarms. Not a kill switch. A defibrillator.</p>
+        </details>
+        <p class="src">Sources: Resurs-P1 breakup (KeepTrack, 2024); Starlink Feb 2022 storm losses.</p>
+      </div>
+      <figure class="act__media"><button class="slide-btn" data-slide="7" aria-label="Open slide 7 in pitch mode"><img src="{{ base_url }}/img/slide-07.webp" alt="Slide 7: No satellite dies into junk. An ECG line flatlines across three stages: heartbeat, last breath, come home." loading="lazy" width="1920" height="1034"></button></figure>
+    </section>
+
+    <!-- ================= ACT 8 · SHEPHERD ================= -->
+    <section class="act" id="s8" data-r="1.08" data-title="Shepherd" aria-labelledby="s8-h">
+      <div class="act__text">
+        <p class="kicker mono amber">08 · Shepherd · 3:58–4:39</p>
+        <h2 id="s8-h">Push. <em>Don't grab.</em></h2>
+        <div class="stats stats--4">
+          <div class="stat"><b><span class="count" data-to="5">0</span> t</b><span>derelict object</span></div>
+          <div class="stat"><b>~<span class="count" data-to="7">0</span> mo</b><span>1,000 → 300 km</span></div>
+          <div class="stat"><b>&lt;<span class="count" data-to="300">0</span> kg</b><span>shepherd craft</span></div>
+          <div class="stat"><b class="count" data-to="0">0</b><span>contact, cuts or fragments</span></div>
+        </div>
+        <p><b>Remora tugs:</b> gecko-inspired pads for lighter satellites. Touch, tow, let go.</p>
+        <p class="punch">Order of service: reproductive value, not convenience.</p>
+        <details class="script">
+          <summary>Speaker script</summary>
+          <p>Shepherd. For the giants, nine-tonne rocket bodies parked at eight hundred kilometres for decades, we don't grab. We don't cut. We push. A shepherd hovers a few tens of metres away and breathes a gentle ion beam on the derelict. Published physics says a five-tonne object can be walked down from a thousand kilometres in about seven months, by a craft under three hundred kilos. For lighter satellites, little remora tugs with gecko-inspired pads, tested on the space station, touch, tow, and let go. And every target is chosen not for what's easy to reach, but by the brain.</p>
+        </details>
+        <p class="src">Sources: Bombardelli &amp; Peláez 2011 (preliminary); Stanford/JPL.</p>
+      </div>
+      <figure class="act__media act__media--plume"><button class="slide-btn" data-slide="8" aria-label="Open slide 8 in pitch mode"><img src="{{ base_url }}/img/slide-08.webp" alt="Slide 8: Push, don't grab. A slim shepherd craft with blue ion plumes beside a huge tumbling rocket body." loading="lazy" width="1920" height="1042"></button></figure>
+    </section>
+
+    <!-- ================= ACT 9 · PATIENT LIST (interactive) ================= -->
+    <section class="act act--flip" id="s9" data-r="0.98" data-title="Patient list" aria-labelledby="s9-h">
+      <div class="act__text">
+        <p class="kicker mono">09 · The patient list · 4:39–5:13</p>
+        <h2 id="s9-h">Treat the <em class="red">super-spreaders</em> first.</h2>
+        <p>The brain ranks every object by reproductive value: how many future collisions it would breed. Drag the slider to treat objects in three different orders.</p>
+        <div class="triage">
+          <canvas id="triage" width="640" height="320" role="img" aria-label="Chart of R versus objects removed for three strategies"></canvas>
+          <label class="mono" for="triage-n">Objects removed: <b id="triage-out">0</b></label>
+          <input type="range" id="triage-n" min="0" max="2000" step="10" value="0">
+          <ul class="legend mono" aria-live="polite">
+            <li><i style="background:#FFB020"></i>Largest first <b id="tr-a">–</b></li>
+            <li><i style="background:#FF3B5C"></i>Most collision-prone first <b id="tr-b">–</b></li>
+            <li><i style="background:#19F0B4"></i>Highest reproductive value first <b id="tr-c">–</b></li>
+          </ul>
+          <p class="src">Illustrative curves shaped to the published result (−0.02% vs −40% to −83% after 2,000 removals). Replace with demo output.</p>
+        </div>
+        <details class="script">
+          <summary>Speaker script</summary>
+          <p>This is the patient list. We took the satellite dataset and ranked every object by what matters: its reproductive value, how many future collisions it would breed. Watch what happens as we treat them in that order. Published models show forty to eighty-three percent. The sky has super-spreaders. Treat them first and the outbreak breaks.</p>
+        </details>
+      </div>
+      <figure class="act__media"><button class="slide-btn" data-slide="9" aria-label="Open slide 9 in pitch mode"><img src="{{ base_url }}/img/slide-09.webp" alt="Slide 9: Treat the super-spreaders first. Pipeline from ingest to score to patient list to live R gauge, and a table comparing treatment orders." loading="lazy" width="1920" height="1022"></button></figure>
+    </section>
+
+    <!-- ================= ACT 10 · FEASIBILITY LADDER ================= -->
+    <section class="act" id="s10" data-r="0.92" data-title="Every organ exists" aria-labelledby="s10-h">
+      <div class="act__text">
+        <p class="kicker mono">10 · The feasibility ladder · 5:13–5:40</p>
+        <h2 id="s10-h">Every organ exists. We're building <em>the body</em>.</h2>
+        <ol class="ladder">
+          <li class="is-new"><span class="tag tag--new">NEW</span>The system: HEARTBEAT, one body from proven organs</li>
+          <li><span class="tag tag--model">MODELLED</span>R-number triage, NeurIPS 2026</li>
+          <li><span class="tag tag--dev">IN DEVELOPMENT</span>Ion-beam shepherd, EU ALBATOR</li>
+          <li><span class="tag">FLOWN</span>Hit detection: Sentinel-1A telemetry (2016), DRAGONS</li>
+          <li><span class="tag tag--test">TESTED IN SPACE</span>Gecko-adhesive gripper, parabolic &amp; ISS (2017–21)</li>
+          <li><span class="tag">FLOWN</span>15 m approach to a real rocket body, ADRAS-J (2024)</li>
+          <li><span class="tag">FLOWN</span>Net, harpoon, vision-nav, sail: RemoveDEBRIS (2018–19)</li>
+          <li><span class="tag">FLOWN</span>Drag sails: InflateSail (2017), ADEO</li>
+        </ol>
+        <details class="script">
+          <summary>Speaker script</summary>
+          <p>Is it real? Every organ already exists. Drag sails have flown. In 2024, a commercial spacecraft closed to fifteen metres from a real rocket body. Nets, a harpoon, vision navigation and a sail flew in 2018 and 2019. Gecko grippers have worked on the station. Ion-beam shepherding is under development in Europe right now. None of this needs new physics. What's missing is the system.</p>
+        </details>
+      </div>
+      <figure class="act__media"><button class="slide-btn" data-slide="10" aria-label="Open slide 10 in pitch mode"><img src="{{ base_url }}/img/slide-10.webp" alt="Slide 10: Every organ exists. A ladder of technologies tagged flown, tested in space, in development and modelled, topped by the new system." loading="lazy" width="1920" height="1015"></button></figure>
+    </section>
+
+    <!-- ================= ACT 11 · COMMONS ================= -->
+    <section class="act act--flip" id="s11" data-r="0.86" data-title="A commons" aria-labelledby="s11-h">
+      <div class="act__text">
+        <p class="kicker mono">11 · A commons, not a company · 5:40–6:35</p>
+        <h2 id="s11-h">Orbit is a <em>commons</em>.</h2>
+        <p class="lead">Those who launched least depend on it most.</p>
+        <div class="trio">
+          <div><p class="mono teal">Who governs</p><p>Orbital Commons Trust, hosted by the ISO. Board in equal thirds: operators &amp; states · non-spacefaring nations · communities &amp; civil society.</p></div>
+          <div><p class="mono teal">Who pays</p><p>Polluter-scaled Immunity Premium. Insurer discounts. Free life-line tier for universities, small operators, island states.</p></div>
+          <div><p class="mono teal">Built to retire</p><p>Year 0 patches · Years 1–5 Top 50 cleared · Year 10+ R&lt;1 held a decade, fleet stands down and is recycled.</p></div>
+        </div>
+        <ul class="chips"><li>No weapons</li><li>Public telemetry</li><li>Consent-first</li><li>Ocean-targeted re-entry</li></ul>
+        <p class="punch">Profit is the engine, not the destination.</p>
+        <details class="script">
+          <summary>Speaker script</summary>
+          <p>And who is it for? The sky is a commons. The communities that launched least, island nations, farming co-operatives, fishing fleets, depend on it most. So HEARTBEAT isn't owned by a company. It is held by an Orbital Commons Trust under the ISO, with seats for the non-spacefaring majority and for the communities who use the data. Ground nodes are community-owned, with local jobs and fair wages. Life-line alerts are free to small operators. Polluters pay in proportion to the harm they could cause, and insurers reward the immune. Profit is the engine, not the destination. And it is built to retire itself. When R stays below one for a decade, the fleet stands down, and we recycle it. No weapons. Public telemetry. We refuse to cure space pollution by polluting the sky.</p>
+        </details>
+        <p class="src">Sources: Rao, Burger &amp; Rondina, PNAS 2020; Ostrom (1990); Outer Space Treaty Arts. VI–VIII.</p>
+      </div>
+      <figure class="act__media"><button class="slide-btn" data-slide="11" aria-label="Open slide 11 in pitch mode"><img src="{{ base_url }}/img/slide-11.webp" alt="Slide 11: Orbit is a commons. Panels for who governs, who pays and built to retire itself, with guardrails: no weapons, public telemetry, consent-first, ocean-targeted re-entry." loading="lazy" width="1920" height="1020"></button></figure>
+    </section>
+
+    <!-- ================= ACT 12 · HEARTBEAT (callback) ================= -->
+    <section class="act act--finale" id="s12" data-r="0.8" data-title="Heartbeat" aria-labelledby="s12-h">
+      <div class="finale__bg" style="background-image:url('{{ base_url }}/img/hero-12.webp')" role="img" aria-label="Earth wrapped in an emerald orbital ring with a heartbeat line"></div>
+      <div class="finale__content">
+        <p class="kicker mono">12 · Heartbeat · 6:35–7:00</p>
+        <svg class="ecg-inline ecg-inline--revive" viewBox="0 0 600 60" aria-hidden="true"><path class="ecg-path" d="M0 30 H200 L215 30 225 6 240 54 250 30 H340 L355 30 365 6 380 54 390 30 H480 L495 30 505 6 520 54 530 30 H600"/></svg>
+        <h2 id="s12-h">Orbit doesn't need a janitor.<br><em>It needs an immune system.</em></h2>
+        <p class="lead">7 seconds to midnight. Let's turn it back.</p>
+        <div class="finale__actions">
+          <button class="btn btn--primary" id="pitch-open-2"><span aria-hidden="true">▶</span> Watch the 7-minute pitch</button>
+          <button class="btn btn--ghost" id="beat-btn"><span aria-hidden="true">♥</span> Add a heartbeat</button>
+        </div>
+        <p class="mono beat-count" aria-live="polite"><span id="beat-n">0</span> heartbeats added · <span id="beat-s">0</span> seconds taken back</p>
+        <details class="script">
+          <summary>Speaker script</summary>
+          <p>We've spent a century treating the sky like a landfill. HEARTBEAT treats it like a living system, one we can sense, save, and heal. Orbit doesn't need a janitor. It needs an immune system. Seven seconds to midnight. Every heartbeat we add is a second we take back. <i>(One beep.)</i> Thank you.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ================= SOUNDBITES MARQUEE ================= -->
+    <section class="marquee" aria-label="Soundbites">
+      <div class="marquee__track">
+        <span>"Kessler wasn't a prophecy. It was a diagnosis."</span>
+        <span>"Remove the same number of objects: 0.02% or 83%. The only difference is who you pick."</span>
+        <span>"Every organ exists. Nobody has built the body."</span>
+        <span>"We didn't just fill the sky with satellites. We filled it with shrapnel."</span>
+        <span>"Push. Don't grab."</span>
+        <span>"Seven seconds to midnight. Every heartbeat we add is a second we take back."</span>
+      </div>
+    </section>
+
+    <!-- ================= Q&A + HONESTY + SOURCES ================= -->
+    <section class="appendix" id="qa" aria-labelledby="qa-h">
+      <h2 id="qa-h">Judges' questions, <em>answered</em>.</h2>
+      <div class="qa">
+        <details><summary>Isn't this a weapon?</summary><p>No lasers, no kinetic contact. Ion-beam force is millinewtons. Consent-first; targets only from the ISO Derelict Registry; public manoeuvre ledger; ISO two-key authorisation; pre-announced targets. Transparency is the weapon-proofing.</p></details>
+        <details><summary>What about false deorbits?</summary><p>A 3-key verdict (local heartbeat lost for N orbits, no valid owner token, ≥2 peers concur) plus a 30–90 day grace period before irreversible steps. Sensing is local so a solar storm can't fake a death. Owners hold a cryptographic override.</p></details>
+        <details><summary>How do you retrofit 100,000 satellites?</summary><p>We don't, at first. Triage by reproductive value: start with the 700–1,500 km shells and highest-risk planes. Plane-by-plane campaigns. New satellites are born immune under the ISO standard.</p></details>
+        <details><summary>Why would operators pay?</summary><p>Insurer discounts, fee rebates, licence conditions, and protection of their own assets. An orbital-use fee model projects industry value rising from ~$600 B to ~$3 T (PNAS 2020).</p></details>
+        <details><summary>You can't remove 1.5 million small fragments.</summary><p>Correct, and we don't claim to. We stop making new ones (Save), remove their parents (Shepherd), and forecast the weather (Sense). R&lt;1 means the population falls.</p></details>
+        <details><summary>Can ion beams handle tumbling bodies?</summary><p>It's the main open risk. Inspect first (ADRAS-J-style), use contactless detumbling, phase-gate on demonstrated control. We won't touch a target we can't characterise.</p></details>
+        <details><summary>Burning stuff up pollutes the atmosphere.</summary><p>Agreed (Ferreira et al. 2024). Controlled ocean-targeted re-entries, design-for-demise materials, and a long-term path to in-orbit recycling. We refuse to trade space pollution for sky pollution.</p></details>
+        <details><summary>Is the R framing yours?</summary><p>It builds on published work (NeurIPS 2026). Our contribution is the operational system: hardware, dispatch, governance. Credit them.</p></details>
+      </div>
+
+      <h3>Honest novelty</h3>
+      <p class="lead">Every organ has heritage. <em>The system is new</em>: a fleet-wide retrofit heartbeat, satellites-as-seismometers, reproductive-value dispatch, and a community-owned governance trust.</p>
+
+      <h3>Key sources</h3>
+      <ul class="refs">
+        <li><a href="https://www.esa.int/Space_Safety/Space_Debris/Space_debris_by_the_numbers">ESA, Space debris by the numbers (MASTER-8)</a></li>
+        <li><a href="https://neurips.cc/virtual/2026/170307">A Reproduction Number for Orbital Debris, NeurIPS 2026</a></li>
+        <li><a href="https://ntrs.nasa.gov/citations/19780057167">Kessler &amp; Cour-Palais (1978), JGR</a></li>
+        <li><a href="https://arxiv.org/abs/1102.1289">Bombardelli &amp; Peláez (2011), Ion Beam Shepherd</a></li>
+        <li><a href="https://arxiv.org/abs/2512.09643">Thiele et al. (2025), An Orbital House of Cards</a></li>
+        <li><a href="https://www.astroscale.com/news/astroscales-adras-j-achieves-historic-15-meter-approach-to-space-debris">Astroscale ADRAS-J 15 m approach (2024)</a></li>
+        <li><a href="https://www.science.org/doi/10.1126/science.ads4779">Allen et al. (2025), Android earthquake detection, Science</a></li>
+        <li><a href="https://www.un.org/en/climatechange/early-warnings-for-all">UN Early Warnings for All</a></li>
+        <li><a href="https://www.pnas.org/doi/10.1073/pnas.1921260117">Rao, Burger &amp; Rondina (2020), PNAS</a></li>
+        <li><a href="https://www.esa.int/Applications/Observing_the_Earth/Copernicus/Sentinel-1/Copernicus_Sentinel-1A_satellite_hit_by_space_particle">ESA, Sentinel-1A hit by a particle (2016)</a></li>
+      </ul>
+      <p class="src">Caveats: the NeurIPS 2026 result is model-dependent; Shepherd figures are preliminary concept numbers; our decay table is an order-of-magnitude estimate. R gauge is illustrative.</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <svg viewBox="0 0 120 20" aria-hidden="true" class="foot__ecg"><path class="ecg-path" d="M0 10 H40 L45 10 49 2 54 18 58 10 H120"/></svg>
+    <p>Project HEARTBEAT · COMSSA Hackathon 2026 · Domain 1: Orbital · Challenge I: Junk Jam</p>
+    <p><a href="{{ config.repo_url }}">Source on GitHub</a></p>
+  </footer>
+
+  <!-- ============ PITCH MODE: fullscreen slideshow with timings + optional narration ============ -->
+  <dialog id="pitch" class="pitch" aria-labelledby="pitch-title">
+    <div class="pitch__stage">
+      <div class="pitch__frame"><img id="pitch-img" src="" alt=""></div>
+      <div class="pitch__cap">
+        <p class="mono" id="pitch-meta"></p>
+        <h2 id="pitch-title"></h2>
+        <p id="pitch-script"></p>
+      </div>
+    </div>
+    <div class="pitch__bar"><span id="pitch-progress"></span></div>
+    <div class="pitch__controls">
+      <button class="icon-btn" id="p-prev" aria-label="Previous slide">◀</button>
+      <button class="icon-btn" id="p-play" aria-label="Play">▶</button>
+      <button class="icon-btn" id="p-next" aria-label="Next slide">▶▶</button>
+      <label class="toggle"><input type="checkbox" id="p-narrate"> Narrate</label>
+      <label class="toggle"><input type="checkbox" id="p-script" checked> Script</label>
+      <span class="mono" id="p-count"></span>
+      <button class="icon-btn" id="p-close" aria-label="Close pitch mode">✕</button>
+    </div>
+  </dialog>
+
+  <script src="{{ base_url }}/js/heartbeat.js?v={{ build_date_utc.strftime("%Y%m%d%H%M%S") }}" defer></script>
+</body>
+</html>

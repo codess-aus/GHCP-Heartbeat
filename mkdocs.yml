@@ -1,0 +1,11 @@
+# MkDocs config: a fully custom single-page theme lives in ./theme (main.html).
+site_name: HEARTBEAT · Giving orbit an immune system
+site_description: Project HEARTBEAT, COMSSA Hackathon 2026 · Domain 1 Orbital · Challenge I Junk Jam. Orbit doesn't need a janitor. It needs an immune system.
+site_url: https://codess-aus.github.io/GHCP-Heartbeat/
+repo_url: https://github.com/codess-aus/GHCP-Heartbeat
+theme:
+  name: null          # no stock theme, we ship our own
+  custom_dir: theme
+# Keep the 12 MB original PNGs in the repo but out of the published site (WebP copies live in docs/img).
+exclude_docs: |
+  assets/
