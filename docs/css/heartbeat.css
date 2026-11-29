@@ -107,6 +107,8 @@ h2 { font-size: clamp(2rem, 4.6vw, 3.6rem); }
   padding: 7rem clamp(1rem, 5vw, 5rem) 4rem; max-width: 1500px; margin: 0 auto; position: relative;
 }
 .act--flip .act__text { order: 2; }
+/* Text-led slides use one readable composition, not a second screenshot of the same content. */
+.act--story { display: block; max-width: 1100px; min-height: auto; }
 .act__text > * { opacity: 0; transform: translateY(24px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
 .act.is-in .act__text > * { opacity: 1; transform: none; }
 .act.is-in .act__text > *:nth-child(2) { transition-delay: .08s; } .act.is-in .act__text > *:nth-child(3) { transition-delay: .16s; }
@@ -117,7 +119,7 @@ h2 { font-size: clamp(2rem, 4.6vw, 3.6rem); }
 .punch { font: 700 1.4rem var(--f-head); color: var(--teal); }
 .src { font-size: .72rem; color: #7d87ad; margin-top: 1rem; }
 
-/* Slide image cards: 3D tilt + glow + slow Ken Burns */
+/* Artwork-only cards: the complete slide is reserved for pitch mode. */
 .act__media { margin: 0; perspective: 1200px; opacity: 0; transform: translateY(40px) scale(.96); transition: opacity 1s var(--ease), transform 1s var(--ease); }
 .act.is-in .act__media { opacity: 1; transform: none; }
 .slide-btn {
@@ -126,7 +128,8 @@ h2 { font-size: clamp(2rem, 4.6vw, 3.6rem); }
   transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .25s ease-out, box-shadow .4s; position: relative;
 }
 .slide-btn:hover { box-shadow: 0 30px 80px -20px #000, 0 0 80px -6px #19f0b466; }
-.slide-btn img { width: 100%; height: auto; animation: kenburns 22s ease-in-out infinite alternate; }
+.slide-btn img { width: 100%; height: auto; max-height: 72vh; object-fit: contain; animation: kenburns 22s ease-in-out infinite alternate; }
+.slide-link { background: none; border: 0; color: var(--teal); padding: .6rem 0; cursor: pointer; font: .8rem var(--f-mono); text-decoration: underline; text-underline-offset: .3em; }
 .slide-btn::after { /* scanning sheen */
   content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, #ffffff14 50%, transparent 60%);
   transform: translateX(-100%); animation: sheen 7s ease-in-out infinite;
@@ -136,12 +139,12 @@ h2 { font-size: clamp(2rem, 4.6vw, 3.6rem); }
 
 /* Special effects layered on certain slide images */
 .act__media--ripple .slide-btn::before {
-  content: ""; position: absolute; left: 70%; top: 52%; width: 20px; height: 20px; border-radius: 50%; z-index: 2;
+  content: ""; position: absolute; left: 59%; top: 86%; width: 20px; height: 20px; border-radius: 50%; z-index: 2;
   border: 2px solid var(--amber); animation: ripple 2.4s ease-out infinite; pointer-events: none;
 }
 @keyframes ripple { from { transform: translate(-50%, -50%) scale(.3); opacity: 1; } to { transform: translate(-50%, -50%) scale(9); opacity: 0; } }
 .act__media--plume .slide-btn::before {
-  content: ""; position: absolute; left: 72%; top: 52%; width: 120px; height: 40px; z-index: 2; pointer-events: none;
+  content: ""; position: absolute; left: 24%; top: 27%; width: 120px; height: 40px; z-index: 2; pointer-events: none;
   background: radial-gradient(ellipse, #6fb6ff88, transparent 70%); filter: blur(6px); animation: plume 1.6s ease-in-out infinite alternate;
 }
 @keyframes plume { from { opacity: .35; transform: scaleX(.8); } to { opacity: .9; transform: scaleX(1.2); } }
@@ -312,6 +315,8 @@ h2 { font-size: clamp(2rem, 4.6vw, 3.6rem); }
 .pitch__controls { display: flex; gap: .6rem; align-items: center; justify-content: center; padding: .6rem; flex-wrap: wrap; }
 .toggle { font: .8rem var(--f-mono); display: flex; gap: .35rem; align-items: center; color: var(--muted); cursor: pointer; }
 .toggle input { accent-color: var(--teal); width: 18px; height: 18px; }
+.toggle select { max-width: min(260px, 65vw); background: var(--indigo); color: var(--star); border: 1px solid #3D7BFF55; border-radius: 6px; padding: .4rem; font: inherit; }
+.pitch__voice-status { margin: 0; padding: 0 1rem .5rem; text-align: center; color: var(--muted); font-size: .75rem; }
 #p-close { margin-left: 1rem; }
 
 /* ---------- Responsive ---------- */

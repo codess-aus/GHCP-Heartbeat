@@ -440,13 +440,54 @@
     title: a.dataset.title,
     meta: $(".kicker", a).textContent,
     script: $(".script p", a).textContent.trim(),
-    alt: ($("img", a) || {}).alt || $("[role=img]", a)?.getAttribute("aria-label") || ""
+    alt: `Slide ${i + 1}: ${$("h2", a).textContent.trim()}`
   }));
   const dlg = $("#pitch"), pImg = $("#pitch-img"), bar = $("#pitch-progress");
   let cur = 0, playing = false, tStart = 0, raf = 0, speaking = false;
   const base = document.querySelector('link[href*="heartbeat.css"]').getAttribute("href").replace(/css\/heartbeat\.css.*$/, "");
+  const voiceSelect = $("#p-voice"), voiceStatus = $("#p-voice-status");
+  let narratorVoices = [], narrationVersion = 0, narrationAdvance = 0;
+
+  function loadVoices() {
+    if (!("speechSynthesis" in window)) {
+      $("#p-narrate").disabled = true;
+      voiceSelect.disabled = true;
+      voiceStatus.textContent = "Narration is not supported by this browser. The speaker script is still available.";
+      return;
+    }
+    const previous = voiceSelect.value;
+    // SpeechSynthesis has no gender field; recognise established female voice names instead.
+    const female = /\b(sonia|libby|natasha|catherine|karen|serena|hazel|susan|moira|fiona|tessa|female)\b/i;
+    const score = v => (female.test(v.name) ? 100 : 0)
+      + (/natural|premium|enhanced/i.test(v.name) ? 10 : 0)
+      + (/^en-(GB|AU)$/i.test(v.lang) ? 5 : 0);
+    narratorVoices = speechSynthesis.getVoices()
+      .filter(v => /^en-(GB|AU|NZ|IE|ZA)$/i.test(v.lang))
+      .sort((a, b) => score(b) - score(a) || a.name.localeCompare(b.name));
+    voiceSelect.replaceChildren(new Option("Choose a non-American voice", ""));
+    for (const v of narratorVoices) {
+      voiceSelect.add(new Option(`${v.name} (${v.lang})`, v.voiceURI));
+    }
+    const preferred = narratorVoices.find(v => female.test(v.name));
+    voiceSelect.value = narratorVoices.some(v => v.voiceURI === previous) ? previous : preferred?.voiceURI || "";
+    voiceStatus.textContent = voiceSelect.value
+      ? "Relaxed delivery, natural pitch. Voice availability and tone depend on your device."
+      : "No recognised female British or Australian voice is available. Choose another listed voice or leave narration off.";
+  }
+
+  function stopNarration() {
+    // Invalidate callbacks when pausing, changing voice, or navigating to another slide.
+    narrationVersion++;
+    clearTimeout(narrationAdvance);
+    speaking = false;
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+  }
+
+  loadVoices();
+  if ("speechSynthesis" in window) speechSynthesis.addEventListener("voiceschanged", loadVoices);
 
   function show(i) {
+    stopNarration();
     cur = clamp(i, 0, slides.length - 1);
     const s = slides[cur];
     pImg.src = base + s.img; pImg.alt = s.alt;
@@ -463,14 +504,32 @@
   }
 
   function narrate(text) {
+    stopNarration();
     if (!("speechSynthesis" in window)) return;
-    speechSynthesis.cancel();
+    const voice = narratorVoices.find(v => v.voiceURI === voiceSelect.value);
+    if (!voice) {
+      $("#p-narrate").checked = false;
+      voiceStatus.textContent = "Narration is off: select an available non-American voice, then enable Narrate.";
+      return;
+    }
     const u = new SpeechSynthesisUtterance(text.replace(/\([^)]*\)/g, " ")); // drop stage directions
-    u.rate = 1.0; u.pitch = 0.95; u.lang = "en-AU";
-    const v = speechSynthesis.getVoices().find(v => /en-(AU|GB)/.test(v.lang));
-    if (v) u.voice = v;
+    // Keep the voice's natural pitch; slower pacing is gentler than pitch-shifting it.
+    u.rate = 0.9; u.pitch = 1; u.volume = 0.85; u.lang = voice.lang; u.voice = voice;
+    const version = narrationVersion;
     speaking = true;
-    u.onend = () => { speaking = false; if (playing) setTimeout(() => playing && next(), 900); };
+    voiceStatus.textContent = `Narrating with ${voice.name} (${voice.lang}).`;
+    u.onend = () => {
+      if (version !== narrationVersion) return;
+      speaking = false;
+      if (playing) narrationAdvance = setTimeout(() => {
+        if (version === narrationVersion && playing && $("#p-narrate").checked) next();
+      }, 900);
+    };
+    u.onerror = e => {
+      if (version !== narrationVersion) return;
+      setPlay(false);
+      voiceStatus.textContent = `Narration could not play (${e.error}). Choose another voice or use the speaker script.`;
+    };
     speechSynthesis.speak(u);
   }
 
@@ -489,7 +548,7 @@
     $("#p-play").setAttribute("aria-label", on ? "Pause" : "Play");
     cancelAnimationFrame(raf);
     if (on) { tStart = performance.now(); if ($("#p-narrate").checked) narrate(slides[cur].script); raf = requestAnimationFrame(tick); }
-    else if ("speechSynthesis" in window) { speechSynthesis.cancel(); speaking = false; }
+    else stopNarration();
   }
   function openPitch(i = 0) {
     dlg.showModal();
@@ -499,13 +558,19 @@
 
   $("#pitch-open").addEventListener("click", () => openPitch(0));
   $("#pitch-open-2").addEventListener("click", () => { openPitch(0); setPlay(true); });
-  $$(".slide-btn").forEach(b => b.addEventListener("click", () => openPitch(+b.dataset.slide - 1)));
+  $$("[data-slide]").forEach(b => b.addEventListener("click", () => openPitch(+b.dataset.slide - 1)));
   $("#p-next").addEventListener("click", () => next());
   $("#p-prev").addEventListener("click", () => prev());
   $("#p-play").addEventListener("click", () => setPlay(!playing));
   $("#p-close").addEventListener("click", () => dlg.close());
   $("#p-script").addEventListener("change", e => dlg.classList.toggle("no-script", !e.target.checked));
-  $("#p-narrate").addEventListener("change", e => { if (!e.target.checked && "speechSynthesis" in window) speechSynthesis.cancel(); else if (playing) narrate(slides[cur].script); });
+  $("#p-narrate").addEventListener("change", e => {
+    if (!e.target.checked) stopNarration();
+    else if (playing) narrate(slides[cur].script);
+  });
+  voiceSelect.addEventListener("change", () => {
+    if (playing && $("#p-narrate").checked) narrate(slides[cur].script);
+  });
   dlg.addEventListener("close", () => { setPlay(false); if (document.fullscreenElement) document.exitFullscreen(); });
   dlg.addEventListener("keydown", e => {
     if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); next(); }

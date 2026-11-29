@@ -1,5 +1,17 @@
 # GHCP-Heartbeat
 
+## Showcase website
+
+The scrolling site uses artwork-only crops so slide text is not repeated beside
+the accessible HTML content. Complete original slides remain available in pitch mode.
+
+Narration prefers recognised female British or Australian system voices, at a
+relaxed speaking rate and their natural pitch. Use the **Voice** selector in pitch
+mode to change it. Voices are supplied by the browser and operating system, so
+availability and vocal character vary by device. American voices are excluded;
+if no recognised female voice is available, choose another non-American English
+voice explicitly or leave narration off.
+
 Plan
 PROJECT HEARTBEAT — Giving Orbit an Immune System
 Tasks
