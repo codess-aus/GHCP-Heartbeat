@@ -129,6 +129,9 @@ h2 { font-size: clamp(2rem, 4.6vw, 3.6rem); }
 }
 .slide-btn:hover { box-shadow: 0 30px 80px -20px #000, 0 0 80px -6px #19f0b466; }
 .slide-btn img { width: 100%; height: auto; max-height: 72vh; object-fit: contain; animation: kenburns 22s ease-in-out infinite alternate; }
+/* Keep the portrait artwork within the viewport without zooming away its edges. */
+.slide-btn--portrait { max-width: 48vh; margin-inline: auto; }
+.slide-btn--portrait img { animation: none; }
 .slide-link { background: none; border: 0; color: var(--teal); padding: .6rem 0; cursor: pointer; font: .8rem var(--f-mono); text-decoration: underline; text-underline-offset: .3em; }
 .slide-btn::after { /* scanning sheen */
   content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, #ffffff14 50%, transparent 60%);
