@@ -1,6 +1,6 @@
 ---
 name: immersive-story-pitch
-description: Build cinematic, richly layered story websites at HEARTBEAT's production standard, with bespoke imagery, living environments, choreographed animation, designed soundscapes, expressive narration, and a playable pitch. Use for immersive narrative experiences in any theme, including ocean, forest, sky, or bubbles; transfer the craft, not the space aesthetic.
+description: Build cinematic, richly layered story websites at HEARTBEAT's production standard, with bespoke imagery, living environments, choreographed animation, designed soundscapes, expressive narration, and a playable pitch. Use for immersive narrative experiences in any theme or world, such as ocean, forest, cyberpunk, a developer-tool brand, or an abstract concept; transfer the craft, not the space aesthetic.
 ---
 
 # Immersive story pitch
@@ -198,7 +198,10 @@ Build both self-paced exploration and a directed presentation by default:
 
 ## 6. Translate the craft into a different world
 
-The following are directions, not templates or factual claims:
+Any world is valid. The user's theme defines it. The examples below show how to
+translate craft into a world. They are not a menu of allowed themes, templates,
+or factual claims. For a theme not listed, build an equivalent row before
+designing it:
 
 | World | Spatial and material language | Signature motion | Sonic and narrative direction |
 | --- | --- | --- | --- |
@@ -206,9 +209,20 @@ The following are directions, not templates or factual claims:
 | Forest | Near leaves, midground trunks, distant mist, dappled sun | A seed unfolds into branching growth; shared wind travels through layers | Leaf movement, sparse natural details, warm tonal bed; grounded discovery |
 | Sky | Cloud volumes, aerial perspective, changing sunlight | Vapour gathers into a form, then clears to a transformed horizon | Air textures, spacious tones, soft swells; expansive possibility |
 | Bubbles | Translucent membranes, iridescent edges, overlapping focal planes | Bubbles merge, refract, and release a revealed scene | Rounded plucks, liquid accents, playful silence; curiosity and delight |
+| Cyberpunk | Rain-slick surfaces, layered signage, haze, reflections, deep city verticals | Glitches resolve into signal; data streams converge into a skyline | Pulsing synth bass, rain textures, transmission artefacts; noir tension to defiance |
+| GitHub Copilot / developer tools | Editor surfaces, terminal light, code as architecture, the Octocat world built from contribution grids | Typed code becomes structure; ghost-text suggestions bloom into a completed scene | Crisp keystroke textures, warm synth pads, satisfying completion tones; collaborative momentum |
+| Desert | Heat shimmer, long shadows, dune ridges, a vast sky | Wind redraws the dunes; a mirage resolves into the destination | Wind, sparse resonant tones, distant percussion; patience and endurance |
+| Arctic / ice | Translucent blues, refraction, aurora, snow drift | Cracks propagate into pathways; aurora ribbons trace progress | Creaking ice, airy pads, crystalline chimes; fragility and awe |
+| Microscopic / cellular | Shallow depth of field, organic membranes, structure at the edge of visibility | Cells divide, connect, and organise into a larger system | Soft pulses, liquid textures, organic swells; hidden worlds revealed |
+| Retro arcade | Pixel grids, CRT glow and scanlines, bold primary colours | Levels unlock; sprites assemble into a final boss or victory screen | Chiptune motifs, coin and power-up cues; playful challenge and triumph |
+| City at night | Window light, streets, traffic trails, rooftops | Lights switch on across a district as connections form | Distant traffic, layered city ambience, warm piano; human-scale connection |
 
 Change the physics, framing, pacing, voice, and sound together. If replacing
 theme nouns and colours leaves essentially the same experience, redesign it.
+
+For branded worlds such as GitHub Copilot, follow the owner's official brand and
+logo guidelines, use only authorised assets, and avoid implying endorsement
+unless the user is authorised to make that claim.
 
 ## 7. Preserve accessibility, performance, and reliability
 
