@@ -5,198 +5,122 @@ description: Build cinematic, richly layered story websites at HEARTBEAT's produ
 
 # Immersive story pitch
 
-## The standard: an authored cinematic world
+You are building a **cinematic interactive film that happens to be a website**,
+not a landing page, course page, or documentation site with nicer colours. The
+benchmark is HEARTBEAT (https://codess-aus.github.io/GHCP-Heartbeat/). Open the
+frames in `references/benchmark/` before you design anything, and build from the
+mechanisms in `references/engine-patterns.md`.
 
-Act as a creative director, motion designer, sound designer, narrative writer,
-and engineer. Deliver a finished, emotionally compelling interactive experience,
-not a conventional landing page with a few fades. Richness, depth, beauty, and
-dramatic progression are requirements, not optional polish.
+Any theme is valid (ocean, forest, cyberpunk, GitHub Copilot, bubbles, an
+abstract idea). Transfer the **craft and intensity**, never the space aesthetic.
 
-Transfer HEARTBEAT's level of craft, not its theme. An ocean, forest, sky, or
-bubble world must have its own imagery, materials, movement, sonic identity, and
-language. Do not carry over space, medicine, neon teal, a dark palette, a gauge,
-or a crisis/recovery plot unless the new story calls for them. Wonder, discovery,
-playfulness, and serenity are equally valid emotional arcs.
+## Why earlier attempts came out muted
 
-By default deliver a cinematic opening, a living visual environment, distinct
-scene compositions, signature animated transformations, a designed soundscape,
-an expressive narrated pitch, and a memorable finale. Scale their implementation
-to the story and device, not their artistic ambition. Omit a core layer only
-when the user requests it or a real constraint prevents it; state the limitation
-instead of silently reducing the result to a simpler website.
+A previous run produced a polite pastel course page with one flat SVG, story
+hidden in accordions, a modal pitch and two quiet sine tones. See
+`references/benchmark/counterexample-too-muted.webp`. The causes, now forbidden:
 
-## What makes the reference work
+| Muted result | Rule that replaces it |
+| --- | --- |
+| Story grafted onto an existing site shell (header nav, breadcrumbs, cards) | **The story is the page.** Full-bleed scenes; site chrome becomes a transparent HUD |
+| One reused vector illustration | **Bespoke raster artwork for every act** (see Imagery) |
+| Story inside `<details>`, tabs, modals or carousels | Every act is a scroll scene that is visible by default |
+| Light pastel palette chosen for "calm" | **Calm is not muted.** Deep darks, luminous light, saturated accents, real contrast |
+| A few fades and hover lifts | A choreographed cold open, a living world layer and signature effects |
+| Two sine tones and filtered noise at low gain | A designed sound engine with reverb, a bed, a motif and a finale |
+| Most effort spent on pitch state-machine edge cases | Most effort spent on what is seen and heard (see Effort budget) |
 
-HEARTBEAT combines several systems rather than relying on one spectacular hero:
+## Non-negotiable production spec
 
-- A timed cold open draws a heartbeat, interrupts it with a flatline, and morphs
-  the trace into an orbit. Text, geometry, colour, and audio tell the same beat.
-- A persistent world contains stars, a tilted debris ring, front/back depth,
-  glow, and collision sparks. Its behaviour changes as the story progresses.
-- Large artwork, masked hero imagery, slow camera-like movement, staggered text,
-  fine-pointer tilt, ripples, and plumes give individual scenes their own life.
-- Navigation, the evolving R indicator, and the clock make progression tangible;
-  charts let the visitor explore the central argument.
-- Synthesised monitor tones, low double-thumps, a filtered ambient drone, quiet
-  transition pings, and a rising closing chord create a coherent sonic identity.
-- A timed pitch pairs full compositions with scripts and selectable narration;
-  the finale resolves the opening motif rather than merely ending the page.
+Every item is required. If one cannot be delivered, stop and tell the user why
+rather than quietly shipping less.
 
-These are examples of coordination and finish, not a checklist of space effects
-to reproduce. When the source repo is available, inspect `theme/main.html`,
-`docs/css/heartbeat.css`, and `docs/js/heartbeat.js` for these mechanisms.
-This skill must also work alone in another repository without those files.
+1. **Cold open (6 to 10 seconds).** An entry gate offering "Enter with sound"
+   and "Enter silently", then a timed, synchronised sequence: the motif is drawn
+   live on canvas, something breaks or turns, and it morphs into the world.
+   Captions and sound cues are locked to one cue sheet. "Skip" appears at once.
+2. **Full-bleed hero** with bespoke artwork masked into the background, a huge
+   title with a signature treatment (glitch, shimmer, ripple, bloom), the motif
+   drawn as a glowing animated stroke, and a slow camera drift.
+3. **Living world layer.** A fixed full-viewport canvas behind everything:
+   600 particles on mobile, 1,500 or more on desktop, at least three depth
+   layers with parallax, ambient physics native to the world, and **story state
+   driving it** (colour, energy, density, events) as the reader scrolls.
+4. **Story meter in the HUD.** A fixed, transparent HUD with named section
+   dots, sound toggle, pitch button and one live meter expressing the story's
+   tension (HEARTBEAT: R gauge and doomsday clock). It interpolates smoothly
+   between scenes. Label illustrative values as illustrative.
+5. **8 to 14 acts**, each a scroll scene with its own artwork, staggered
+   reveals, and at least one per-scene effect (Ken Burns, sheen, pinned ripple or
+   plume, pointer tilt, count-up, drawn path, particle burst).
+6. **At least three signature effects** that are unique to this world and
+   repeat as motifs (for example caustic light, bioluminescent trails, rain on
+   glass, ghost-text typing).
+7. **One interactive set piece** that lets the reader change a variable and
+   watch the consequence (chart, simulation, slider), with a text alternative.
+8. **Sound engine** synthesised with Web Audio (or licensed files), with a
+   compressor and a reverb send, and at least six designed voices: opening
+   motif, disruption, ambient bed with a pulse, scene-change accent,
+   interaction feedback, finale chord. Narration ducks the bed.
+9. **Finale callback.** The cold-open motif returns transformed (HEARTBEAT: the
+   flatline revives), with a resolved chord and a clear call to action.
+10. **Playable pitch.** Full-screen dialog with per-act slide artwork, title,
+    script, progress, narration with voice choice, keyboard control, and
+    durations matching the requested talk length.
 
-## 1. Direct the experience before building
+## Imagery: the single biggest difference
 
-Inspect the target project's stack, assets, content, and deployment. Establish
-the audience, intended action, emotional journey, available evidence, and pitch
-duration. Ask only for missing decisions that materially change the direction.
-Preserve the existing stack unless a change is requested or necessary.
+HEARTBEAT ships about 30 bespoke WebP images: a hero, 12 slide compositions, art
+crops without baked text, and mobile variants. Match that depth.
 
-Create a concise production blueprint before implementation, in the conversation
-or an existing project artifact rather than an unsolicited planning file:
+- **Make one image per act at minimum**, plus a hero and finale, in a single
+  coherent art direction: same lens language, lighting, palette, grain.
+- **If an image-generation tool is available, use it.** Write a style bible
+  first (medium, lighting, camera, palette, mood, what to avoid) and reuse it in
+  every prompt so the set feels shot by one cinematographer.
+- **If no generator is available**, do not substitute flat vector shapes as
+  hero art. Ask the user to supply or approve images, or provide licensed
+  photography with attribution. As a last resort, write
+  `docs/art-prompts.md` (one prompt per act plus the style bible), build with
+  clearly marked placeholders, and **report the missing art as a blocker**.
+- Rich procedural art is acceptable only when it reaches the same depth:
+  layered canvas or WebGL scenes with lighting, glow, atmosphere and parallax.
+- Export WebP, about 1600px wide plus about 800px mobile variants, with
+  intrinsic dimensions and meaningful alt text. Keep HTML text out of images.
 
-- **World:** a unifying metaphor, visual motif, material and light vocabulary,
-  typography, palette, and framing. Explain what makes it distinctive.
-- **Story:** an opening hook, rising curiosity or stakes, a meaningful turn,
-  exploration or evidence, and a closing payoff. Adapt the arc to the subject.
-- **Scene score:** for each act, specify its message, focal imagery, spatial
-  layers, motion trigger, transition, sound cue, narrator intention, and rest.
-- **Assets:** identify actual artwork, procedural visuals, recordings, sources,
-  and required new material. Plan crops and mobile compositions as well.
+## Light, colour and type
 
-Then build one representative scene with its imagery, animation, sound, and
-spoken passage integrated. Use it to establish the quality bar before extending
-the experience. Do not stop at the blueprint or a prototype.
+- Start from darkness or deep saturated colour, then add **light**: glow,
+  bloom (`drop-shadow`, `box-shadow`, `mix-blend-mode: screen`), rim light,
+  shafts, sparks. Light is what makes the page feel cinematic.
+- Use one base, one hero accent, one danger or tension accent and one resolution
+  accent. Story state moves the world between them.
+- Pair a heavy display face at very large sizes (`clamp(3rem, 9vw, 8rem)`) with
+  a readable body face and a monospace for HUD and data labels.
+- A light or pastel world is allowed only with equal drama: strong value
+  contrast, deep shadows, vivid accents and visible depth.
 
-## 2. Create imagery with depth and a coherent art direction
+## Effort budget
 
-Make the visitor feel inside a world, not in front of a stack of cards.
+- About 70% on what is seen and heard: art, world layer, cold open, effects,
+  sound, narrative writing.
+- About 20% on story structure, interaction and pitch. Keep the pitch engine
+  compact (about 150 lines, see engine patterns).
+- About 10% on accessibility, fallbacks and tests, which stay mandatory.
 
-- Use bespoke or carefully selected high-quality imagery, illustration,
-  procedural rendering, or a deliberate combination. Maintain a consistent
-  visual language across scenes; avoid unrelated stock pictures and icon-led
-  substitutes for hero artwork.
-- Compose key scenes in foreground, subject/midground, and distant atmosphere.
-  Separate planes through scale, occlusion, lighting, focus, texture, and motion.
-  Combine artwork with live effects so the scene feels alive rather than like
-  a screenshot being slowly enlarged.
-- Art-direct light and material response: caustics, mist, translucency,
-  iridescence, canopy shadows, cloud scattering, or other theme-specific
-  qualities. Do not apply every effect or default to glow everywhere.
-- Vary composition deliberately: expansive establishing shots, intimate detail,
-  text-led breathing spaces, interactive scenes, and a climactic final image.
-  Use masks and gradients to integrate imagery into the world without flattening
-  it. Preserve a clear focal point and readable text.
-- Establish expressive display typography, comfortable body text, and purposeful
-  data or chapter labels. Use fluid sizing and controlled line lengths. Real
-  HTML carries the narrative; artwork-only crops accompany it. Reserve complete
-  slide images for pitch mode, with accessible text equivalents.
-- Choose appropriate image sizes and formats, intrinsic dimensions, preload
-  priorities, and lazy loading. Reframe mobile artwork rather than arbitrarily
-  cropping away its subject.
+## Narrative and voice
 
-If suitable assets or generation tools are unavailable, build a polished
-procedural composition where feasible and clearly identify any remaining asset
-gap. Do not call placeholders finished artwork or claim assets were generated
-when they were not. Use properly licensed material and preserve attribution.
+- Write like a film script: a cold open in the first person plural, short
+  sentences, a single striking statistic or image per act, and a recurring line
+  that returns at the end.
+- Arc: stakes, human relevance, surprising insight, why current approaches fail,
+  the idea, how it works, evidence, people and tradeoffs, transformed callback,
+  specific action. Adapt the count to the content.
+- Every pitch script includes stage directions in parentheses for sound and
+  pauses. Strip them before speaking.
+- Never invent facts, sources or data. Mark simulations as simulations.
 
-## 3. Choreograph movement, not a collection of effects
-
-Implement a motion language at several coordinated scales:
-
-- **Ambient:** continuous environmental life such as drifting motes, refracted
-  light, swaying foliage, changing cloud layers, or buoyant bubbles. Vary depth,
-  speed, size, and phase so repeated objects do not move in lockstep.
-- **Scene:** staged text and image entrances, controlled framing changes,
-  parallax where comfortable, and transitions that lead the eye.
-- **Signature:** an opening transformation and a later transformation or
-  callback that express the story. Morph, gather, disperse, reveal, or reconnect
-  elements for a reason, rather than fading every section in identically.
-- **Interaction:** tactile hover/focus/press responses, appropriate pointer
-  influence, responsive visualisations, and satisfying action feedback.
-
-Define timing relationships and easing. As starting points, interface responses
-can take 150-300 ms, reveals 600-1200 ms with 80-160 ms staging, and atmospheric
-cycles 15-40 seconds; adjust to the world's physical character. Water should
-have inertia, leaves should respond to a shared wind, and bubbles should rise
-with buoyancy and wobble, not behave like renamed stars.
-
-Drive the environment, progression UI, and scene transitions from a shared
-narrative state so the world evolves coherently. Let light, density, movement,
-or colour change as meaning changes. Do not fabricate a scientific metric when
-chapter progression or a purely artistic transformation would be more honest.
-
-Use elapsed-time animation rather than frame-dependent speed. Keep scrolling
-natural, make chapter navigation accessible, and handle direct links, resizing,
-reverse scrolling, and rapid navigation. Include visual quiet and periods of
-stillness: sophistication is orchestration, not maximum motion at every moment.
-
-## 4. Compose sound and direct the narrator
-
-Sound is a designed layer of this experience, not a token beep or an unrelated
-music loop. Silent entry must still provide a complete visual story.
-
-- Create a sonic palette that belongs to the world: an ambient bed, a recurring
-  sonic motif, restrained interaction or transition accents, a dramatic turn,
-  and a resolved ending. Use Web Audio synthesis, licensed recordings, or both.
-- Shape sounds with envelopes, filtering, layering, controlled dynamics, and
-  gentle fades. Avoid abrupt clicks, harsh peaks, repetitive UI noise, and
-  competing loops. Use deliberate silence on important narrative lines.
-- Mix voice in front of ambience and effects. Duck the bed during narration,
-  leave space around key phrases, and make mute or volume controls discoverable.
-  Require a user gesture before audio, handle blocked playback explicitly,
-  and suspend or clean up sources and scheduled cues when appropriate.
-- Write the script for performance, not as a reading of headings. Use concrete
-  images, contrasting sentence lengths, carefully chosen repetition, rhetorical
-  turns, intentional pauses, and an opening/closing callback. Give each scene a
-  narrator intention such as intimate, awed, urgent, curious, or reassuring.
-- Choose voice character, language, accent, pace, and pronunciation to fit the
-  story and the user's direction. Audition actual passages where playback is
-  available. Preserve natural pitch; do not simulate expressiveness by extreme
-  pitch or rate changes. Multiple voices need a narrative purpose.
-- Prefer a polished supplied recording or authorised high-quality speech
-  generation when available and appropriate. Do not introduce paid services,
-  send project content to external voice services, or imitate an identifiable
-  person's voice without appropriate permission. Report unavailable capabilities.
-- Browser speech synthesis is a useful selectable fallback, not a promise of
-  studio-quality narration. Discover voices asynchronously, allow preview and
-  selection, and explain device-dependent availability. Do not infer reliable
-  gender or quality from locale alone. Keep transcripts available and show
-  actionable support or playback errors.
-
-Listen to the result when tools permit. If audio cannot be auditioned, say so;
-successful API calls are not evidence that the mix or delivery sounds good.
-
-## 5. Give the narrative substance and a playable pitch
-
-Use short, memorable headings with depth available underneath. Connect abstract
-ideas to human or sensory consequences, then let an interaction illuminate a
-real relationship or tradeoff. Give charts labelled controls, readable values,
-text alternatives, sources, and clear assumptions. Never invent evidence or
-present illustrative curves as measured results.
-
-Build both self-paced exploration and a directed presentation by default:
-
-- Keep a shared ordered scene model for titles, imagery, scripts, durations,
-  and cues. The pitch must feel like the same production, not an unrelated
-  static deck. Carry its art direction, sound motif, and dramatic pacing across.
-- Provide play/pause, previous/next, position, progress, transcript visibility,
-  optional narration, voice selection, close, and keyboard/touch controls.
-  Allow entry at a particular act. Fullscreen must not be required.
-- Time each scene to the actual spoken passage and its pauses; do not blindly
-  divide a total duration by the number of slides. Never cut off speech to meet
-  a visual timer. Use one advancement authority to prevent double transitions.
-- Define pause/resume behaviour. Cancel stale speech, animation callbacks,
-  delayed cues, and timers on navigation, close, and replay. Restore focus and
-  prevent the scrolling page's soundtrack from competing with pitch audio.
-- Resolve the visual and sonic opening in the finale, with a specific next
-  action that fits the story. Supporting sources, caveats, and questions can
-  follow without diluting the emotional ending. Label local playful counters
-  honestly; do not imply a real-world contribution or shared total.
-
-## 6. Translate the craft into a different world
+## Translate the craft into any world
 
 Any world is valid. The user's theme defines it. The examples below show how to
 translate craft into a world. They are not a menu of allowed themes, templates,
@@ -224,52 +148,37 @@ For branded worlds such as GitHub Copilot, follow the owner's official brand and
 logo guidelines, use only authorised assets, and avoid implying endorsement
 unless the user is authorised to make that claim.
 
-## 7. Preserve accessibility, performance, and reliability
 
-These are production requirements, not reasons to flatten the normal experience.
-Offer a beautiful static or reduced-motion composition alongside the full one.
+## Accessibility and performance (still mandatory)
 
-- Respect `prefers-reduced-motion` and provide control over prolonged movement.
-  Remove disorienting travel, flashing, and unnecessary loops; preserve meaning.
-  Keep content readable without JavaScript and make the opening immediately
-  skippable. Sound and narration are opt-in and independently controllable.
-- Use semantic landmarks, proper headings, visible focus, meaningful labels,
-  transcripts, nonvisual chart equivalents, and modal focus management. Do not
-  rely on colour, audio, hover, or animation alone to convey information.
-- Prefer transforms and opacity for DOM animation; choose Canvas, SVG, CSS, or
-  WebGL according to the effect, not perceived prestige. Limit device pixel
-  ratio and particles appropriately, pause offscreen/hidden work, bound particle
-  lifetimes, and dispose of audio/rendering resources.
-- Measure representative animation on desktop and mobile or emulation. Target
-  smooth frame pacing near 60 fps on the declared reference device; profile
-  missed frames and reduce expensive effects rather than removing the story.
-  Check load size, image decoding, resize stability, and input responsiveness.
-- Use the project's existing build and publishing setup. For new static sites,
-  prefer MkDocs with a custom theme and GitHub Pages when consistent with the
-  user's preferences. Keep dependencies purposeful and deployment paths correct.
+- Respect `prefers-reduced-motion`: skip the cold open to its end state, show
+  static art, stop canvas loops. Content must be readable without JavaScript.
+- Sound and narration are opt-in, started by a gesture, mutable at any time and
+  never required for understanding.
+- Pause animation and audio loops in hidden tabs, use time-based animation,
+  clamp device pixel ratio, and reduce particle counts on small screens.
+- Semantic landmarks, labelled controls, visible focus, keyboard operation,
+  focus restore on dialog close, and text alternatives for charts and canvases.
+- Verify asset paths under the real deployment base path and run the project's
+  build and tests.
 
-## 8. Finish with a cinematic-quality review
+## Cinematic gate: do not finish until this passes
 
-Do not declare success because a build passes or the page contains animations.
-Inspect the actual result in a browser and iterate on composition and timing.
+Capture screenshots of the cold open, hero, a mid-story scene, the finale and
+pitch mode at 1440x900 and on mobile. Place each beside the matching frame in
+`references/benchmark/` and score 0 to 2 for each line:
 
-1. Review the opening, a middle scene, and the finale at desktop and mobile
-   sizes. Confirm layered depth, distinctive imagery, readable typography, and
-   genuinely varied compositions. No broken assets or unfinished placeholders.
-2. Play the opening and traverse the story in both directions. Confirm the
-   signature transformations, evolving environment, reveals, and controls are
-   coordinated rather than repetitive or chaotic.
-3. Listen to the sound-enabled experience and a complete narrated pitch where
-   possible. Confirm voice intelligibility, deliberate pacing, resolved cues,
-   no clipped speech, and no overlapping or lingering audio after close.
-4. Exercise mute, silent entry, skip, reduced motion, keyboard navigation,
-   denied fullscreen, unavailable voices, failed media, and rapid scene changes.
-   The accessible version must be intentional, not an empty fallback.
-5. Run relevant project checks and verify the actual deployment base path.
-   Distinguish what was observed, what was automated, and what remains unverified.
+1. The first 5 seconds feel like the opening of a film.
+2. Every act has bespoke artwork in one coherent style.
+3. The world layer is visibly alive, layered in depth and changes with story.
+4. Contrast and light: the page glows; nothing looks washed out or boxed in.
+5. Three or more signature effects are visible and native to this world.
+6. The HUD meter tells the story at a glance.
+7. Sound: six designed voices with reverb, a bed, and a finale chord.
+8. The finale calls back the opening motif, transformed.
+9. Pitch mode looks like a keynote, with art per slide and good narration.
+10. Nothing is hidden in accordions, tabs, cards or modals.
 
-Reject a result that is only a gradient hero, repeated cards, generic fade-ins,
-floating dots, a background loop, and default text-to-speech. Each can be a
-building block; their presence alone does not meet this skill's quality bar.
-The finished work must feel like a coherent, beautifully directed world whose
-imagery, motion, sound, and voice make the story more powerful together.
+A score below 18 of 20, or any 0, means **iterate before reporting**. Include the
+score and the screenshots in the final summary, and state honestly anything you
+could not audition (for example audio in a headless browser).
